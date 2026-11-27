@@ -87,10 +87,57 @@ const buzz = (ms = 15) => { try { if (navigator.vibrate && (!navigator.userActiv
 const gf = $("gfonts"); if (gf) gf.media = "all";
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, ms = 2600) {
   const t = $("toast");
   t.textContent = msg; t.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+/* ---------- saved progress (stays on her phone) ---------- */
+const STORE_KEY = "samia-2-ans:v1";
+const store = (() => { try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch (e) { return {}; } })();
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
+const listOf = (k) => (Array.isArray(store[k]) ? store[k] : (store[k] = []));
+function remember(k, v) { const l = listOf(k); if (!l.includes(v)) { l.push(v); save(); } }
+function forget(k, v) { const l = listOf(k), i = l.indexOf(v); if (i > -1) { l.splice(i, 1); save(); } }
+
+/* ---------- sticker album ---------- */
+const STICKERS = [
+  ["ticket", "🎟️", "Ticket m5errbech"],
+  ["game", "🧩", "Rb7ti l3ba"],
+  ["quiz", "🧠", "Quiz kaml"],
+  ["jar", "🫙", "Ga3 sbab"],
+  ["hug", "🤗", "T3ni9a wslat"],
+  ["sky", "🌌", "9alb d njoum"],
+  ["wheel", "🎡", "Dawwerti roue"],
+  ["openwhen", "💌", "7elliti bra"],
+  ["promises", "✍️", "Wa3dat msaniyin"],
+  ["candles", "🎂", "Tfiti chm3at"],
+  ["yes", "❤️", "Gouliti « ah »"],
+  ["secret", "🤫", "L9iti sir"],
+];
+function renderStickers() {
+  const got = listOf("stickers"), box = $("stickers");
+  if (!box) return;
+  box.innerHTML = "";
+  STICKERS.forEach(([id, e, label]) => {
+    const s = document.createElement("div");
+    const has = got.includes(id);
+    s.className = "sticker" + (has ? " got" : "");
+    s.innerHTML = `<span>${has ? e : "?"}</span><small>${has ? label : "…"}</small>`;
+    box.appendChild(s);
+  });
+  const n = STICKERS.filter(([id]) => got.includes(id)).length;
+  $("st-count").textContent = n; $("st-total").textContent = STICKERS.length;
+  if (n === STICKERS.length) $("st-msg").textContent = "L9iti kolchi! Nti batala dyal l carnet 🏆 W l cadeau l kbir? Ana 😌";
+  else if (n) $("st-msg").textContent = `Ba9i ${STICKERS.length - n} mkhbyin f l carnet… 9elbi 3lihom 👀`;
+}
+function earn(id) {
+  if (listOf("stickers").includes(id)) return;
+  remember("stickers", id);
+  const s = STICKERS.find((x) => x[0] === id);
+  setTimeout(() => toast(`Sticker jdid: ${s[1]} ${s[2]} (${listOf("stickers").length}/${STICKERS.length})`, 3200), 900);
+  renderStickers();
 }
 
 /* ---------- confetti + fireworks ---------- */
@@ -186,6 +233,7 @@ function revealTicket() {
   scratched = true;
   sc.classList.add("cleared"); buzz(40); burst(90, .45);
   $("gate-hint").hidden = true; $("skip-scratch").hidden = true; $("open-book").hidden = false;
+  earn("ticket");
 }
 const pt = (e) => { const r = sc.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 let scratching = false;
@@ -228,7 +276,7 @@ function tick() {
   const days = ms / 86400000;
   $("c-total").textContent = fmt(days);
   $("n-beats").textContent = fmt(ms / 60000 * 72);
-  $("n-sunsets").textContent = fmt(days);
+  $("n-weeks").textContent = fmt(days / 7);
   $("n-nights").textContent = fmt(days);
   $("n-hours").textContent = fmt(ms / 3600000);
 
@@ -249,9 +297,14 @@ let ampTaps = 0, ampTimer;
 $("secret-amp").addEventListener("click", (e) => {
   const el = e.currentTarget; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); buzz(10);
   ampTaps++; clearTimeout(ampTimer); ampTimer = setTimeout(() => (ampTaps = 0), 1500);
-  if (ampTaps >= 5) { ampTaps = 0; $("secret-modal").classList.add("show"); burst(100, .4); buzz([30, 40, 30]); }
+  if (ampTaps >= 5) { ampTaps = 0; $("secret-modal").classList.add("show"); burst(100, .4); buzz([30, 40, 30]); earn("secret"); }
 });
 document.querySelectorAll(".modal").forEach((m) => m.addEventListener("click", (e) => { if (e.target === m || e.target.classList.contains("close")) m.classList.remove("show"); }));
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { document.querySelectorAll(".modal.show").forEach((m) => m.classList.remove("show")); closeLightbox(); closeNav(); }
+  if (lb.classList.contains("open") && e.key === "ArrowRight") lbStep(1);
+  if (lb.classList.contains("open") && e.key === "ArrowLeft") lbStep(-1);
+});
 
 /* ---------- languages ---------- */
 const cloud = $("lang-cloud");
@@ -352,11 +405,24 @@ $("deck-next").addEventListener("click", () => nextCard(1));
 $("deck-prev").addEventListener("click", prevCard);
 
 const lb = $("lightbox");
-function openLightbox(i) {
-  $("lb-img").src = `images/${PHOTOS[i].file}`; $("lb-cap").textContent = PHOTOS[i].cap;
-  lb.classList.add("open"); lb.setAttribute("aria-hidden", "false");
+let lbIndex = 0;
+function showLb(i) {
+  lbIndex = (i + PHOTOS.length) % PHOTOS.length;
+  $("lb-img").src = `images/${PHOTOS[lbIndex].file}`; $("lb-cap").textContent = PHOTOS[lbIndex].cap;
 }
-lb.addEventListener("click", () => { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); });
+function openLightbox(i) { showLb(i); lb.classList.add("open"); lb.setAttribute("aria-hidden", "false"); }
+function closeLightbox() { lb.classList.remove("open"); lb.setAttribute("aria-hidden", "true"); }
+function lbStep(d) { showLb(lbIndex + d); buzz(8); }
+lb.addEventListener("click", closeLightbox);
+$("lb-prev").addEventListener("click", (e) => { e.stopPropagation(); lbStep(-1); });
+$("lb-next").addEventListener("click", (e) => { e.stopPropagation(); lbStep(1); });
+let lbTouch = null;
+lb.addEventListener("touchstart", (e) => { lbTouch = e.touches[0].clientX; }, { passive: true });
+lb.addEventListener("touchend", (e) => {
+  if (lbTouch === null) return;
+  const dx = e.changedTouches[0].clientX - lbTouch; lbTouch = null;
+  if (Math.abs(dx) > 50) { e.preventDefault(); lbStep(dx < 0 ? 1 : -1); }
+});
 
 /* ---------- jar of reasons ---------- */
 const glass = $("jar-glass");
@@ -378,6 +444,7 @@ function pickReason() {
   jar.classList.remove("shake"); void jar.offsetWidth; jar.classList.add("shake"); buzz(20);
   if (!pool.length) { refillPool(); toast("Kamlin 💯… walakin 3ndi ktar mn had chi ❤️"); }
   const idx = pool.shift();
+  if (!pool.length) earn("jar");
   const note = $("jar-note");
   note.hidden = true; void note.offsetWidth;
   $("jar-text").textContent = REASONS[idx];
@@ -434,30 +501,33 @@ function formHeart() {
   }
   $("star-text").textContent = "Chofi… ga3 njoum dyali katrsem 9alb wa7ed ❤️";
   setTimeout(() => burst(90, .5), 1200); buzz([20, 60, 20]);
+  earn("sky");
 }
 
 /* ---------- dreams ---------- */
 const dreamList = $("dream-list");
-DREAMS.forEach(([e, t, s]) => {
+DREAMS.forEach(([e, t, s], i) => {
   const b = document.createElement("button");
-  b.className = "dream";
+  b.className = "dream" + (listOf("dreams").includes(i) ? " on" : "");
   b.innerHTML = `<span class="e">${e}</span><b>${t}</b><small>${s}</small>`;
   b.addEventListener("click", () => {
-    b.classList.toggle("on"); buzz(12);
+    const on = b.classList.toggle("on"); buzz(12);
+    on ? remember("dreams", i) : forget("dreams", i);
     $("dream-line").classList.toggle("show", !!dreamList.querySelector(".on"));
   });
   dreamList.appendChild(b);
 });
+$("dream-line").classList.toggle("show", !!dreamList.querySelector(".on"));
 
 /* ---------- coupons ---------- */
 const couponList = $("coupon-list");
-COUPONS.forEach(([e, t, s]) => {
+COUPONS.forEach(([e, t, s], i) => {
   const b = document.createElement("button");
-  b.className = "coupon";
+  b.className = "coupon" + (listOf("coupons").includes(i) ? " claimed" : "");
   b.innerHTML = `<span class="left">${e}</span><span class="right"><small>Bon dyal l7ob · Amine</small><b>${t}</b><span>${s}</span></span><span class="used hand">M9tou3 ✓</span>`;
   b.addEventListener("click", () => {
     if (b.classList.contains("claimed")) { toast("Had l bon deja m9tou3 😌"); return; }
-    b.classList.add("claimed"); buzz(25);
+    b.classList.add("claimed"); buzz(25); remember("coupons", i);
     toast("Sifti liya screenshot dyal l bon bach nkhlles 😉");
   });
   couponList.appendChild(b);
@@ -468,11 +538,15 @@ $("env-btn").addEventListener("click", () => { $("envelope").classList.add("open
 
 /* ---------- promises ---------- */
 const promises = [...document.querySelectorAll(".promise")];
-promises.forEach((p) => p.addEventListener("click", () => {
-  if (p.classList.contains("signed")) return;
-  p.classList.add("signed"); buzz(18);
-  if (promises.every((x) => x.classList.contains("signed"))) { $("promise-done").hidden = false; burst(90, .5); }
-}));
+promises.forEach((p, i) => {
+  if (listOf("promises").includes(i)) p.classList.add("signed");
+  p.addEventListener("click", () => {
+    if (p.classList.contains("signed")) return;
+    p.classList.add("signed"); buzz(18); remember("promises", i);
+    if (promises.every((x) => x.classList.contains("signed"))) { $("promise-done").hidden = false; burst(90, .5); earn("promises"); }
+  });
+});
+if (promises.every((x) => x.classList.contains("signed"))) $("promise-done").hidden = false;
 
 /* ---------- bottle (letter for 2027) ---------- */
 $("bottle").addEventListener("click", (e) => {
@@ -488,12 +562,41 @@ candles.forEach((c) => c.addEventListener("click", () => {
   if (!partyTime()) { buzz(20); toast(`Sbri chwiya 😉 ba9i ${daysUntil(ANNIVERSARY)} nhar l 20/12`); return; }
   if (c.classList.contains("lit")) return;
   c.classList.add("lit"); c.classList.remove("out"); buzz(15);
-  if (candles.every((x) => x.classList.contains("lit"))) $("blow-btn").hidden = false;
+  if (candles.every((x) => x.classList.contains("lit"))) $("blow-row").hidden = false;
 }));
-$("blow-btn").addEventListener("click", () => {
+let micStream = null, micRaf = null;
+function stopMic() {
+  if (micRaf) cancelAnimationFrame(micRaf); micRaf = null;
+  if (micStream) micStream.getTracks().forEach((t) => t.stop()); micStream = null;
+}
+function blowOut() {
+  stopMic();
+  if (!candles.some((c) => c.classList.contains("lit"))) return;
   candles.forEach((c) => { c.classList.remove("lit"); c.classList.add("out"); });
-  $("blow-btn").hidden = true; $("party-line").hidden = false;
-  buzz([40, 60, 40]); fireworks();
+  $("blow-row").hidden = true; $("mic-hint").hidden = true; $("party-line").hidden = false;
+  buzz([40, 60, 40]); fireworks(); earn("candles");
+}
+$("blow-btn").addEventListener("click", blowOut);
+$("mic-btn").addEventListener("click", async () => {
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { toast("Ma khdemch l micro 😅 klixi 3la « Wla klixi hna »"); return; }
+  $("mic-btn").hidden = true; $("mic-hint").hidden = false;
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ac.createAnalyser(); an.fftSize = 512;
+  ac.createMediaStreamSource(micStream).connect(an);
+  const buf = new Uint8Array(an.fftSize);
+  let loud = 0;
+  const listen = () => {
+    an.getByteTimeDomainData(buf);
+    let sum = 0; for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+    const rms = Math.sqrt(sum / buf.length);
+    candles.forEach((c) => c.querySelector(".flame").style.transform = `scale(${1 + rms * 2}, ${1 - rms}) rotate(${(Math.random() - .5) * rms * 120}deg)`);
+    loud = rms > .18 ? loud + 1 : Math.max(0, loud - 1);
+    if (loud > 12) { candles.forEach((c) => (c.querySelector(".flame").style.transform = "")); ac.close(); blowOut(); return; }
+    micRaf = requestAnimationFrame(listen);
+  };
+  listen();
 });
 
 /* ---------- question: "La" runs away ---------- */
@@ -512,7 +615,7 @@ function dodge(e) {
 }
 function sayYes() {
   $("answers").hidden = true; $("final-letter").hidden = false;
-  buzz([30, 50, 30, 50, 80]); fireworks();
+  buzz([30, 50, 30, 50, 80]); fireworks(); earn("yes");
 }
 noBtn.addEventListener("mouseenter", () => dodge());
 noBtn.addEventListener("touchstart", dodge, { passive: false });
@@ -586,7 +689,12 @@ function flipCard(c) {
   if (a.dataset.pic === b.dataset.pic) {
     a.classList.add("done"); b.classList.add("done"); gameOpen = [];
     gamePairs++; $("game-pairs").textContent = gamePairs + "/6"; buzz(25);
-    if (gamePairs === GAME_PICS.length) { $("game-win").hidden = false; burst(120, .5); buzz([30, 40, 30]); }
+    if (gamePairs === GAME_PICS.length) {
+      const best = store.gameBest;
+      if (!best || gameMoves < best) { store.gameBest = gameMoves; save(); }
+      $("game-win").innerHTML = `Bravo a 7bibti! Rbhtini ana a hyati 😍<br><small>${gameMoves} mra${best && gameMoves < best ? " · record jdid! 🏆" : best ? ` · record dyalek: ${best}` : ""}</small>`;
+      $("game-win").hidden = false; burst(120, .5); buzz([30, 40, 30]); earn("game");
+    }
   } else {
     gameBusy = true;
     setTimeout(() => { a.classList.remove("open"); b.classList.remove("open"); gameOpen = []; gameBusy = false; }, 850);
@@ -605,7 +713,7 @@ function hugTick(t) {
   $("hug-pct").textContent = hugDone ? "∞" : Math.round(hugLevel * 100) + "%";
   if (hugLevel >= 1 && !hugDone) {
     hugDone = true; hugBtn.classList.add("full"); hugBtn.classList.remove("pressing");
-    $("hug-done").hidden = false; burst(150, .5); buzz([40, 50, 40, 50, 120]);
+    $("hug-done").hidden = false; burst(150, .5); buzz([40, 50, 40, 50, 120]); earn("hug");
   }
   if (hugHolding || (hugLevel > 0 && !hugDone)) requestAnimationFrame(hugTick); else hugLast = 0;
 }
@@ -657,5 +765,297 @@ function updatePostcard() {
   pcText.classList.toggle("empty", !v);
 }
 pcInput.addEventListener("input", updatePostcard);
-pcInput.addEventListener("change", () => { if (pcInput.value.trim()) { buzz(20); toast("Zwina! Daba diri screenshot w syftiha lya 📸"); } });
+pcInput.addEventListener("change", () => { if (pcInput.value.trim()) { buzz(20); toast("Zwina! Daba klixi « Sajjli l carte » w sifetiha liya 📥"); } });
 updatePostcard();
+
+/* ---------- postcard: save as an image ---------- */
+function wrapLines(c, text, maxW) {
+  const words = text.split(/\s+/), out = []; let line = "";
+  words.forEach((w) => { const t = line ? line + " " + w : w; if (c.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; });
+  if (line) out.push(line);
+  return out;
+}
+$("pc-save").addEventListener("click", async () => {
+  const msg = pcInput.value.trim();
+  if (!msg) { toast("Kteb chi kelma 9bel ✍️"); pcInput.focus(); return; }
+  buzz(20);
+  const W = 1000, H = 700, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const c = cv.getContext("2d");
+  try { await document.fonts.load("700 56px Caveat"); await document.fonts.load("800 26px Fraunces"); } catch (e) {}
+  const img = new Image(); img.src = "images/photo-16.jpg";
+  try { await img.decode(); } catch (e) {}
+  c.fillStyle = "#fffdf7"; c.fillRect(0, 0, W, H);
+  c.strokeStyle = "#eadcc6"; c.lineWidth = 4; c.strokeRect(2, 2, W - 4, H - 4);
+  const pw = 430, ph = 620, px = 35, py = 40;
+  if (img.naturalWidth) {
+    const s = Math.max(pw / img.naturalWidth, ph / img.naturalHeight), sw = pw / s, sh = ph / s;
+    c.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) * .45, sw, sh, px, py, pw, ph);
+  }
+  c.setLineDash([8, 8]); c.strokeStyle = "#d9c3a0"; c.lineWidth = 2;
+  c.beginPath(); c.moveTo(500, 50); c.lineTo(500, 650); c.stroke(); c.setLineDash([]);
+  c.save(); c.translate(880, 95); c.rotate(.1);
+  c.setLineDash([6, 5]); c.strokeStyle = "#c8553d"; c.lineWidth = 3; c.strokeRect(-70, -40, 140, 80); c.setLineDash([]);
+  c.fillStyle = "#c8553d"; c.font = "800 26px Fraunces, Georgia, serif"; c.textAlign = "center"; c.fillText("♥ 2 ans", 0, 9); c.restore();
+  c.fillStyle = "#3b2a2a"; c.font = "700 54px Caveat, 'Segoe Print', cursive"; c.textAlign = "left";
+  wrapLines(c, msg, 440).slice(0, 7).forEach((l, i) => c.fillText(l, 530, 230 + i * 62));
+  c.strokeStyle = "#d9c3a0"; c.beginPath(); c.moveTo(530, 600); c.lineTo(965, 600); c.stroke();
+  c.fillStyle = "#6f5a55"; c.font = "600 26px Nunito, 'Segoe UI', sans-serif"; c.fillText("L: lhbibk ♥ Amine", 530, 640);
+  cv.toBlob(async (blob) => {
+    if (!blob) { toast("Ma tsajjlatch 😅 diri screenshot"); return; }
+    const file = new File([blob], "carte-samia.png", { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Carte postale ♥" }); return; }
+    } catch (e) { if (e.name === "AbortError") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "carte-samia.png";
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Tsajjlat! Daba sifetiha liya 💌");
+  }, "image/png");
+});
+
+/* ---------- advent calendar: 1 → 20 December ---------- */
+const ADVENT = [
+  "Ba9i 20 nhar… w ana deja fer7an 🎈",
+  "Lyoum: sifti liya tswira dyalek daba, bla filtre 📸",
+  "Kanbghik… hadi ghir tadkir sghir 😌",
+  "Tafsil sghir: nti a7ssen 7aja f 2026.",
+  "Gouli liya chi haja 3jbatek fiya… w ana ngoul lik 3 7wayj 😉",
+  "Chrbi kas dyal atay 3la sse77a dyalna 🍵",
+  "Simana kamla dazt… w ana mazal kanfker fik.",
+  "Lyoum nti li katkhtari l film li ghadi nchoufo 🎬",
+  "Tkhayli awel nhar bla masafa binatna… ghadi ykoun zwin bzaf.",
+  "Nos triq! 10 iyam w nwslo l 20/12 🚗",
+  "Sm3i chi oghniya katfekrek fiya, w sifti liya smitha 🎶",
+  "Dhektek hiya l cadeau dyali kol nhar.",
+  "Compliment dyal lyoum: nti zwina bzaf, mn dakhel w mn barra 🌸",
+  "Kteb liya chi kelma f l carte postale li l ta7t ✍️",
+  "Ba9i simana… w l9alb kayzid ydu9 💓",
+  "Fekri f a7ssen dkra dyalna w 7kiha liya lyoum.",
+  "3 iyam ba9yin… sbri m3aya 😅",
+  "Lyoum appel twil, w ana li kan3iyet 📞",
+  "Ghedda howa nhar! N3si bkri w 7lmi biya 🌙",
+  "Joyeux 2 ans a 7yati! 🎉 Sir l chm3at w ch3liha 🎂",
+];
+const adventDate = (d) => new Date(2026, 11, d);
+const adventOpen = (d) => forceParty || new Date() >= adventDate(d);
+(function advent() {
+  const grid = $("advent-grid"), now = new Date();
+  const todayN = now.getFullYear() === 2026 && now.getMonth() === 11 ? now.getDate() : 0;
+  if (!adventOpen(1)) {
+    const n = daysUntil(adventDate(1));
+    $("advent-sub").textContent = `Awel bab kayt7el nhar 1 décembre… ba9i ${n} ${n === 1 ? "nhar" : "iyam"} ⏳`;
+  }
+  ADVENT.forEach((txt, i) => {
+    const d = i + 1, b = document.createElement("button"), open = adventOpen(d), seen = listOf("advent").includes(d);
+    b.className = "door" + (open ? " ready" : "") + (seen ? " seen" : "") + (d === todayN ? " today" : "") + (d === 20 ? " big" : "");
+    b.innerHTML = `<b>${d}</b><small>${open ? (seen ? "✓" : "♥") : "🔒"}</small>`;
+    b.setAttribute("aria-label", `Bab ${d} décembre`);
+    b.addEventListener("click", () => {
+      if (!adventOpen(d)) {
+        b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); buzz(20);
+        const n = daysUntil(adventDate(d));
+        toast(`Mazal 🔒 had l bab kayt7el f ${d} décembre (ba9i ${n} ${n === 1 ? "nhar" : "iyam"})`);
+        return;
+      }
+      grid.querySelectorAll(".door").forEach((x) => x.classList.remove("on"));
+      b.classList.add("on", "seen"); b.querySelector("small").textContent = "✓";
+      remember("advent", d); buzz(15);
+      const n = $("advent-note"); n.hidden = true; void n.offsetWidth;
+      $("advent-text").textContent = txt; $("advent-day").textContent = `— ${d} décembre`; n.hidden = false;
+      if (d === 20) fireworks(); else burst(40, .6);
+    });
+    grid.appendChild(b);
+  });
+})();
+
+/* ---------- quiz ---------- */
+const QUIZ = [
+  ["Chkon fina li kaybghi ktar?", [
+    ["Ana (Samia)", "Hmm… ghanb9a nkhalfek f had l9adiya 😌"],
+    ["Amine", "Bravo, jwab s7i7 💯 😎"],
+    ["Bjoj kif kif", "Diplomasiya! Walakin ana chwiya ktar 😅"]]],
+  ["Chno a7ssen haja fiya?", [
+    ["Dhekti", "Ana kangoul dhektek, walakin merci 😊"],
+    ["9albi", "9albi dyalek, ya3ni jwab s7i7 ❤️"],
+    ["Kolchi", "Tbarkellah 3lik, 3endek dw9 zwin 😎"]]],
+  ["Ila kont ana makla, chno nkoun?", [
+    ["Chocolat 🍫", "7it ana 7lou? Ah, 3endek l7a9 😌"],
+    ["Pizza 🍕", "7it ma kat9adch mni? Mfhoum 😂"],
+    ["Atay b n3na3 🍵", "Skhoun, mghrebi, w dima m3ak ☺️"]]],
+  ["Fin bghiti nsafro awel mra bjoj?", [
+    ["L b7er 🏖️", "Tsjjel f l lista dyal a7lamna ✍️"],
+    ["L jbel 🏔️", "Tsjjel f l lista dyal a7lamna ✍️"],
+    ["Bra lbled ✈️", "Tsjjel f l lista dyal a7lamna ✍️"]]],
+  ["Ch7al mn 3am bghiti tb9ay m3aya?", [
+    ["100", "Ghir 100? 🥺 Ana bghit ktar…"],
+    ["1000", "Hakka nbghik! Walakin ktar 😌"],
+    ["∞", "Hadi hiya! Jwab s7i7 100% ♾️❤️"]]],
+];
+let quizI = 0;
+function showQuiz() {
+  const [q, opts] = QUIZ[quizI];
+  $("quiz-step").textContent = `So2al ${quizI + 1} / ${QUIZ.length}`;
+  $("quiz-q").textContent = q; $("quiz-reply").textContent = ""; $("quiz-next").hidden = true;
+  const box = $("quiz-opts"); box.innerHTML = "";
+  opts.forEach(([label, reply]) => {
+    const b = document.createElement("button");
+    b.className = "quiz-opt"; b.textContent = label;
+    b.addEventListener("click", () => {
+      box.querySelectorAll(".quiz-opt").forEach((x) => { x.disabled = true; x.classList.toggle("on", x === b); });
+      $("quiz-reply").textContent = reply; buzz(15);
+      $("quiz-next").textContent = quizI < QUIZ.length - 1 ? "Jaya →" : "Chouf natija 🏆";
+      $("quiz-next").hidden = false;
+    });
+    box.appendChild(b);
+  });
+}
+$("quiz-next").addEventListener("click", () => {
+  if (quizI === -1) { quizI = 0; showQuiz(); return; }
+  if (quizI < QUIZ.length - 1) { quizI++; showQuiz(); return; }
+  $("quiz-step").textContent = "Natija";
+  $("quiz-q").textContent = `${QUIZ.length}/${QUIZ.length} 💯`;
+  $("quiz-opts").innerHTML = "";
+  $("quiz-reply").textContent = "Kat3erfini mzyan bzaf… (w kolchi kan jwab s7i7, 7it nti dima 3endek l7a9 😌)";
+  $("quiz-next").textContent = "3awdi ↺"; quizI = -1;
+  burst(100, .5); buzz([30, 40, 30]); earn("quiz");
+});
+showQuiz();
+
+/* ---------- wheel: what do we do today? ---------- */
+const WHEEL = [
+  ["📹", "Appel vidéo lyoum… w nti li kat9arri mta ysali 😌"],
+  ["🎬", "Nchoufo nfs l film f nfs lw9t, w nhdro 3lih f tel 🍿"],
+  ["🎙️", "Sifti liya voice note twil… ana ghan3ti b wa7d ktar 🎙️"],
+  ["🍕", "Nkoulo nfs lmakla lyoum, kol wa7ed f blasto 🍕"],
+  ["🎶", "Ndiro playlist dyalna: kol wa7ed yzid 5 oghniyat 🎶"],
+  ["📸", "Nchoufo tsawer 9dam dyalna w ndh7ko 3lihom 📸"],
+  ["✉️", "Ana nkteb lik bra… w nti tkteb liya wa7da 💌"],
+  ["🌙", "Nkhrjo f lil, nchoufo l9mar bjoj w nhdro f tel 🌙"],
+];
+const wheel = $("wheel"), SLICE = 360 / WHEEL.length;
+const WHEEL_COLORS = ["#e07a5f", "#f2cc8f", "#8a9a5b", "#e58f8f", "#e0a73b", "#fff8ef", "#c8553d", "#d9c3a0"];
+(function drawWheel() {
+  const R = 96, at = (deg, r) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
+  let svg = "";
+  WHEEL.forEach(([e], i) => {
+    const a0 = i * SLICE - SLICE / 2, [x0, y0] = at(a0, R), [x1, y1] = at(a0 + SLICE, R);
+    svg += `<path d="M0 0 L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${WHEEL_COLORS[i % WHEEL_COLORS.length]}" stroke="#fff8ef" stroke-width="2"/>`;
+    svg += `<text transform="rotate(${i * SLICE}) translate(0 -64)" text-anchor="middle" dominant-baseline="central" font-size="22">${e}</text>`;
+  });
+  svg += `<circle r="${R}" fill="none" stroke="#fff8ef" stroke-width="4"/>`;
+  wheel.innerHTML = svg;
+})();
+let wheelRot = 0, spinning = false;
+$("wheel-btn").addEventListener("click", () => {
+  if (spinning) return;
+  spinning = true; buzz(15);
+  const k = (Math.random() * WHEEL.length) | 0, jitter = (Math.random() - .5) * SLICE * .6;
+  const target = (360 - k * SLICE + jitter + 360) % 360;
+  wheelRot += 360 * 5 + ((target - (wheelRot % 360)) + 360) % 360;
+  wheel.style.transform = `rotate(${wheelRot}deg)`;
+  $("wheel-result").textContent = "Kadour… 🎡";
+  setTimeout(() => {
+    spinning = false;
+    $("wheel-result").textContent = WHEEL[k][1];
+    burst(50, .6); buzz([20, 30, 20]); earn("wheel");
+  }, reduceMotion ? 50 : 4300);
+});
+
+/* ---------- open when… letters ---------- */
+const OPEN_WHEN = [
+  ["😔", "Mli tkouni 7azina", "Ana hna. Ghmmdi 3inik, tnffsi mzyan, w 3refi bli kayn wa7ed f had dnya kaybghik kif ma nti, b kolchi dyalek. Had l7zn ghadi ydouz, w ana ghadi nb9a. Sifti liya message daba ❤️"],
+  ["🥺", "Mli twa7chini", "Ta ana wa7chek… w akid ktar mennek 😌 Chofi chi tswira dyalna, w tkhayli rani 7dak kangoul lik: sbri chwiya, lmasafa ghadi tsali, w ghadi nb9aw m3a ba3d."],
+  ["🌙", "Mli ma tjikch n3ass", "Tkhayli rassek 3la ktafi, w ana kan7ki lik 3la nhar li ghadi ntla9aw fih. 3eddi m3aya: 1 kanbghik, 2 kanbghik, 3 kanbghik… daba n3si a 7bibti 😴"],
+  ["😤", "Mli tkouni m3asba 3liya", "Sma7 liya a 7yati. Ma kanbghich nkhssrek 3la chi haja sghira. Gouli liya chno 9l9ek, w ana ghadi nsme3 lik bla ma nkhasmek. (W 3fak ma tb9aych m3asba bzaf, 7it kanwelli 7zin 🙈)"],
+  ["😊", "Mli tkouni fer7ana", "Waaa! Hadi a7ssen khbar! Diri liya selfie daba w sifetih, bghit nchouf had dhka. Far7tek hiya far7ti 🥰"],
+  ["💪", "Mli t7taji chi tchjii3", "Nti 9adra 3la kolchi. Chfti ch7al mn 7aja s3iba douztiha? Hadi ghir wa7da mnhom. Ana fakhour bik, w ghadi nb9a nchjje3 fik dima. Yallah a batala! 💪"],
+];
+const owList = $("ow-list");
+OPEN_WHEN.forEach(([e, title, text], i) => {
+  const b = document.createElement("button");
+  b.className = "ow" + (listOf("openwhen").includes(i) ? " read" : "");
+  b.innerHTML = `<span class="ow-head"><span class="ow-e">${e}</span><b>${title}</b><span class="ow-seal">❤</span></span><span class="ow-body hand">${text}<em>— Amine</em></span>`;
+  b.addEventListener("click", () => {
+    const open = b.classList.toggle("open"); buzz(15);
+    if (open) { b.classList.add("read"); remember("openwhen", i); earn("openwhen"); }
+  });
+  owList.appendChild(b);
+});
+
+/* ---------- music box (soft melody made in the browser) ---------- */
+const NOTE = { C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, C3: 130.81, A2: 110, F2: 87.31, G2: 98 };
+const MELODY = ["E5", "G5", "C6", "G5", "A5", "G5", "E5", "D5", "E5", "G5", "A5", "C6", "B5", "G5", "E5", null,
+                "D5", "E5", "G5", "E5", "C5", "D5", "E5", "G5", "A5", "G5", "E5", "D5", "C5", null, null, null];
+const BASS = ["C3", "A2", "F2", "G2", "C3", "A2", "F2", "C3"];
+let audio = null, musicOn = false, musicStep = 0, musicNext = 0, musicTimer = null;
+function pluck(freq, t, vol = .22, len = 1.6) {
+  const o = audio.createOscillator(), o2 = audio.createOscillator(), g = audio.createGain(), g2 = audio.createGain();
+  o.type = "sine"; o2.type = "triangle"; o.frequency.value = freq; o2.frequency.value = freq * 2; g2.gain.value = .15;
+  o.connect(g); o2.connect(g2); g2.connect(g); g.connect(audio.master);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+  o.start(t); o2.start(t); o.stop(t + len + .05); o2.stop(t + len + .05);
+}
+function scheduleMusic() {
+  const beat = .34;
+  while (musicNext < audio.currentTime + .25) {
+    const n = MELODY[musicStep % MELODY.length];
+    if (n) pluck(NOTE[n], musicNext);
+    if (musicStep % 4 === 0) pluck(NOTE[BASS[(musicStep / 4) % BASS.length]], musicNext, .16, 2.4);
+    musicStep++; musicNext += beat;
+  }
+}
+$("music-btn").addEventListener("click", () => {
+  const btn = $("music-btn");
+  if (!audio) {
+    try {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      audio.master = audio.createGain(); audio.master.gain.value = .5;
+      const dl = audio.createDelay(); dl.delayTime.value = .27; const fb = audio.createGain(); fb.gain.value = .28;
+      audio.master.connect(audio.destination); audio.master.connect(dl); dl.connect(fb); fb.connect(dl); fb.connect(audio.destination);
+    } catch (e) { toast("Ma khdmatch l music f had telephone 😅"); return; }
+  }
+  musicOn = !musicOn;
+  btn.classList.toggle("on", musicOn);
+  if (musicOn) {
+    audio.resume(); musicNext = audio.currentTime + .1;
+    musicTimer = setInterval(scheduleMusic, 80); scheduleMusic();
+    toast("🎵 Musique sghira lik… (klixi mra okhra bach tw9fha)");
+  } else { clearInterval(musicTimer); audio.suspend(); }
+});
+
+/* ---------- table of contents ---------- */
+const NAV = [
+  ["counter", "⏳", "Ch7al hadi"], ["today", "📝", "Kelma dyal lyoum"], ["advent", "🎁", "20 bab l 20/12"],
+  ["mood", "😊", "Kifach nti lyoum"], ["langs", "🌍", "F kol lougha"], ["map", "🗺️", "Lkharita"],
+  ["photos", "📸", "Tsawer"], ["game", "🎮", "L3ba"], ["quiz", "🧠", "Quiz"], ["jar-page", "🫙", "Bocal"],
+  ["hug", "🤗", "T3ni9a"], ["sky-page", "✨", "Sma dyalna"], ["dreams", "🌈", "Mosta9balna"],
+  ["coupons", "🎟️", "Bons"], ["wheel-page", "🎡", "Roue"], ["postcard", "✍️", "Carte postale"],
+  ["letter-page", "✉️", "Bra lik"], ["openwhen", "💌", "7elliha mli…"], ["promises", "🤝", "Wa3dat"],
+  ["bottle-page", "🍾", "Bra 2027"], ["candles-page", "🎂", "Chm3at"], ["question", "❓", "So2al"], ["end", "🏆", "Stickers + lekher"],
+];
+const sheet = $("nav-sheet"), navLinks = $("nav-links");
+NAV.forEach(([id, e, label]) => {
+  const a = document.createElement("a");
+  a.href = "#" + id; a.innerHTML = `<span>${e}</span>${label}`;
+  a.addEventListener("click", (ev) => { ev.preventDefault(); closeNav(); $(id).scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" }); });
+  navLinks.appendChild(a);
+});
+function closeNav() { sheet.classList.remove("open"); sheet.setAttribute("aria-hidden", "true"); }
+$("nav-btn").addEventListener("click", () => { sheet.classList.add("open"); sheet.setAttribute("aria-hidden", "false"); buzz(10); });
+sheet.addEventListener("click", (e) => { if (e.target === sheet) closeNav(); });
+
+/* ---------- double tap anywhere = little hearts ---------- */
+let kissShown = false;
+document.addEventListener("dblclick", (e) => {
+  if (document.body.classList.contains("locked") || e.target.closest("button, a, input, .deck, .lightbox, .sheet, .modal")) return;
+  for (let i = 0; i < 6; i++) {
+    const h = document.createElement("span");
+    h.className = "float-heart"; h.textContent = ["❤", "💕", "♥", "💗"][i % 4];
+    h.style.left = e.clientX + (Math.random() - .5) * 50 + "px"; h.style.top = e.clientY + "px";
+    h.style.animationDelay = i * 60 + "ms"; h.style.fontSize = 16 + Math.random() * 16 + "px";
+    document.body.appendChild(h); setTimeout(() => h.remove(), 1600);
+  }
+  buzz(12);
+  if (!kissShown) { kissShown = true; toast("Bousa sghira wslatni 😘"); }
+});
+
+renderStickers();

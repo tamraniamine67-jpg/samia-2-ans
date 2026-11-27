@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link id="gfonts" rel="stylesheet" media="print"
         href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Nunito:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body class="locked">
 
@@ -80,7 +80,7 @@
     <h3 class="mini-title">2 ans… b l'ar9am</h3>
     <div class="numbers">
       <div class="num"><span>💓</span><b id="n-beats">0</b><small>d9a dyal 9lbi (ta9riban) mn nhar 3reftek</small></div>
-      <div class="num"><span>🌅</span><b id="n-sunsets">0</b><small>ghroub dyal chems, w kol wa7ed fih nti f bali</small></div>
+      <div class="num"><span>🗓️</span><b id="n-weeks">0</b><small>simana, w kol simana kanbghik ktar</small></div>
       <div class="num"><span>🌙</span><b id="n-nights">0</b><small>lila dyal « tsb7i 3la khir »</small></div>
       <div class="num"><span>⏱️</span><b id="n-hours">0</b><small>sa3a dyal l7ob</small></div>
     </div>
@@ -94,6 +94,14 @@
       <p class="hand today-text" id="today-text"></p>
       <p class="today-hint">Rje3i ghedda… kayna kelma jdida kol nhar 😉</p>
     </div>
+  </section>
+
+  <!-- ============ ADVENT CALENDAR ============ -->
+  <section class="page" id="advent">
+    <h2 class="title">20 bab <em>l 20/12</em> 🎁</h2>
+    <p class="sub" id="advent-sub">Kol nhar f décembre kayt7el bab jdid… 7ta nwslo l 2 ans</p>
+    <div class="advent" id="advent-grid"></div>
+    <div class="mood-reply advent-note" id="advent-note" hidden><p class="hand" id="advent-text"></p><span class="hand" id="advent-day"></span></div>
   </section>
 
   <!-- ============ MOOD ============ -->
@@ -202,6 +210,19 @@
     <button class="btn ghost" id="game-reset">3awdi l3ba ↺</button>
   </section>
 
+  <!-- ============ QUIZ ============ -->
+  <section class="page" id="quiz">
+    <h2 class="title">Ch7al <em>kat3erfini?</em> 🧠</h2>
+    <p class="sub">Quiz sghir… w ma kaynch jwab ghalat (ta9riban 😏)</p>
+    <div class="quiz-card" id="quiz-card">
+      <p class="label" id="quiz-step">So2al 1 / 5</p>
+      <p class="quiz-q" id="quiz-q"></p>
+      <div class="quiz-opts" id="quiz-opts"></div>
+      <p class="hand quiz-reply" id="quiz-reply"></p>
+      <button class="btn" id="quiz-next" hidden>Jaya →</button>
+    </div>
+  </section>
+
   <!-- ============ JAR OF REASONS ============ -->
   <section class="page" id="jar-page">
     <h2 class="title">Bocal dyal <em>a3lach kanbghik</em></h2>
@@ -255,6 +276,18 @@
     <div class="coupons" id="coupon-list"></div>
   </section>
 
+  <!-- ============ WHEEL ============ -->
+  <section class="page" id="wheel-page">
+    <h2 class="title">Chno ndiro <em>lyoum?</em> 🎡</h2>
+    <p class="sub">Ma 3reftich chno ndiro bjoj? Dawwri roue w hiya tgoul…</p>
+    <div class="wheel-wrap">
+      <span class="wheel-arrow">▼</span>
+      <svg class="wheel" id="wheel" viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+      <button class="wheel-hub" id="wheel-btn" aria-label="Dawwri">♥</button>
+    </div>
+    <p class="hand wheel-result" id="wheel-result">Brki 3la l9alb f west ☝️</p>
+  </section>
+
   <!-- ============ POSTCARD ============ -->
   <section class="page" id="postcard">
     <h2 class="title">Kteb liya <em>carte postale</em> ✍️</h2>
@@ -268,7 +301,8 @@
       </div>
     </div>
     <input class="pc-input" id="pc-input" type="text" maxlength="90" placeholder="Kteb hna lmessage dyalek…" autocomplete="off">
-    <p class="pc-hint">Mli tsali, dir screenshot w sayftih liya 📸</p>
+    <button class="btn" id="pc-save">Sajjli l carte 📥</button>
+    <p class="pc-hint">Mli tsali, sajjliha w sifetiha liya 💌</p>
   </section>
 
   <!-- ============ ENVELOPE LETTER ============ -->
@@ -291,6 +325,13 @@
         <p class="hand sign">Amine ♥</p>
       </div>
     </div>
+  </section>
+
+  <!-- ============ OPEN WHEN ============ -->
+  <section class="page" id="openwhen">
+    <h2 class="title">7elliha <em>mli…</em> 💌</h2>
+    <p class="sub">Bratat sghar l kol l7alat… 7elli ghir li m7taja daba</p>
+    <div class="ow-list" id="ow-list"></div>
   </section>
 
   <!-- ============ PROMISES YEAR 3 ============ -->
@@ -343,7 +384,11 @@
       <div class="cake-body"><span class="hand">2 ans</span></div>
       <div class="plate"></div>
     </div>
-    <button class="btn" id="blow-btn" hidden>Tmnni chi haja w nfkhi 🌬️</button>
+    <div class="blow-row" id="blow-row" hidden>
+      <button class="btn" id="mic-btn">Nfkhi f l micro 🎤</button>
+      <button class="btn ghost" id="blow-btn">Wla klixi hna 🌬️</button>
+    </div>
+    <p class="hand mic-hint" id="mic-hint" hidden>Tmnni chi haja… w nfkhi 3la telephone 🌬️</p>
     <p class="hand party-line" id="party-line" hidden>Joyeux 2 ans, a 7bibti ❤️<br>l3a9ba l 100 ans</p>
   </section>
 
@@ -373,6 +418,11 @@
       <p class="hand tbc">To be continued…</p>
       <p>Hadi ghir sf7a joj mn ktab twil… w ana baghi nkteb m3ak ga3 sf7at lba9yin.</p>
       <p class="hand sign">Amine ♥ Samia</p>
+      <div class="album">
+        <p class="label">Album dyal stickers · <span id="st-count">0</span>/<span id="st-total">12</span></p>
+        <div class="stickers" id="stickers"></div>
+        <p class="hand st-msg" id="st-msg">Kol surprise f l carnet katjib lik sticker… l9ayhom kamlin!</p>
+      </div>
       <button class="btn" id="chapter-btn">Kteb m3aya lfasl talet ✍️</button>
       <p class="hand chapter3" id="chapter3" hidden>Lfasl 3: kaybda daba.<br>Kanbghik bzaf, Samia ❤️</p>
     </div>
@@ -393,12 +443,24 @@
   </div>
 </div>
 
+<!-- FLOATING BUTTONS + INDEX -->
+<button class="fab fab-music" id="music-btn" aria-label="Music">🎵</button>
+<button class="fab fab-nav" id="nav-btn" aria-label="Fihris">📖</button>
+<div class="sheet" id="nav-sheet" aria-hidden="true">
+  <div class="sheet-box">
+    <p class="hand sheet-title">Fihris dyal l carnet</p>
+    <nav class="sheet-links" id="nav-links"></nav>
+  </div>
+</div>
+
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" aria-hidden="true">
   <button class="lb-close" aria-label="Sedd">✕</button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="Lowla">‹</button>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="Jaya">›</button>
   <figure><img id="lb-img" alt=""><figcaption class="hand" id="lb-cap"></figcaption></figure>
 </div>
 
-<script src="script.js"></script>
+<script src="script.js?v=6"></script>
 </body>
 </html>
