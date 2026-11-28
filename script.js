@@ -1145,12 +1145,35 @@ $("meter-input").addEventListener("input", (e) => {
 
 /* ---------- sliding puzzle ---------- */
 const pzBoard = $("puzzle-board"), pzTiles = [];
-let pz = [0, 1, 2, 3, 4, 5, 6, 7, 8], pzMoves = 0, pzDone = false;
+let pz = [0, 1, 2, 3, 4, 5, 6, 7, 8], pzMoves = 0, pzDone = false, pzBusy = false;
+// shortest list of positions the empty spot must visit to solve the board (breadth-first search)
+function pzSolution() {
+  const goal = "012345678", start = pz.join("");
+  if (start === goal) return [];
+  const prev = new Map([[start, null]]), queue = [start];
+  for (let qi = 0; qi < queue.length; qi++) {
+    const s = queue[qi], e = s.indexOf("8");
+    for (const n of pzNeighbors(e)) {
+      const a = s.split(""); [a[e], a[n]] = [a[n], a[e]];
+      const t = a.join("");
+      if (prev.has(t)) continue;
+      prev.set(t, s);
+      if (t === goal) {
+        const path = []; let cur = t;
+        while (prev.get(cur) !== null) { path.unshift(cur.indexOf("8")); cur = prev.get(cur); }
+        return path;
+      }
+      queue.push(t);
+    }
+  }
+  return [];
+}
 const pzNeighbors = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
 function pzRender() {
   pz.forEach((v, pos) => { if (v < 8) pzTiles[v].style.transform = `translate(${(pos % 3) * 100}%, ${Math.floor(pos / 3) * 100}%)`; });
 }
 function pzShuffle() {
+  if (pzBusy) return;
   pz = [0, 1, 2, 3, 4, 5, 6, 7, 8];
   let e = 8, prev = -1;
   for (let k = 0; k < 160 || pz.every((v, i) => v === i); k++) {
@@ -1158,6 +1181,7 @@ function pzShuffle() {
     [pz[e], pz[n]] = [pz[n], pz[e]]; prev = e; e = n;
   }
   pzMoves = 0; pzDone = false; $("pz-moves").textContent = "0 mra"; $("pz-win").hidden = true;
+  $("pz-win").textContent = "Rj3at tswira kamla… b7al 9albi mli katkouni m3aya 🧩❤️"; $("pz-solve").disabled = false;
   pzBoard.classList.remove("solved"); pzRender();
 }
 for (let v = 0; v < 8; v++) {
@@ -1165,7 +1189,7 @@ for (let v = 0; v < 8; v++) {
   t.className = "tile"; t.setAttribute("aria-label", "9et3a " + (v + 1));
   t.style.backgroundPosition = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
   t.addEventListener("click", () => {
-    if (pzDone) return;
+    if (pzDone || pzBusy) return;
     const pos = pz.indexOf(v), e = pz.indexOf(8);
     if (!pzNeighbors(e).includes(pos)) { buzz(5); return; }
     [pz[e], pz[pos]] = [pz[pos], pz[e]]; pzMoves++; buzz(8);
@@ -1187,6 +1211,23 @@ for (let v = 0; v < 8; v++) {
   img.src = "images/thumbs/photo-01.jpg";
 })();
 $("pz-reset").addEventListener("click", pzShuffle);
+$("pz-solve").addEventListener("click", () => {
+  if (pzDone || pzBusy) return;
+  pzBusy = true; $("pz-solve").disabled = true; buzz(15);
+  const path = pzSolution(), delay = reduceMotion ? 0 : 170;
+  const step = () => {
+    if (!path.length) {
+      pzBusy = false; pzDone = true; pzBoard.classList.add("solved");
+      $("pz-win").textContent = "Ha hiya t9addat 🪄 b7al ma kan9addo kolchi bjoj ❤️ Jerrbi nti daba!";
+      $("pz-win").hidden = false; burst(90, .5); buzz([20, 30, 20]);
+      return;
+    }
+    const to = path.shift(), e = pz.indexOf(8);
+    [pz[e], pz[to]] = [pz[to], pz[e]]; pzRender();
+    setTimeout(step, delay);
+  };
+  step();
+});
 pzShuffle();
 
 /* ---------- catch the hearts ---------- */
