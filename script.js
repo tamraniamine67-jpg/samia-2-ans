@@ -115,6 +115,10 @@ const STICKERS = [
   ["candles", "🎂", "Tfiti chm3at"],
   ["yes", "❤️", "Gouliti « ah »"],
   ["secret", "🤫", "L9iti sir"],
+  ["puzzle", "🖼️", "Puzzle kaml"],
+  ["catch", "🧺", "15 9alb f sla"],
+  ["cookie", "🥠", "Ftira mhrrsa"],
+  ["booth", "📷", "Selfie b cadre"],
 ];
 function renderStickers() {
   const got = listOf("stickers"), box = $("stickers");
@@ -149,7 +153,7 @@ function sizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 sizeCanvas(); addEventListener("resize", sizeCanvas);
-const COLORS = ["#c8553d", "#e07a5f", "#e0a73b", "#8a9a5b", "#e58f8f", "#fff8ef", "#f2cc8f"];
+const COLORS = ["#b3263a", "#d6455a", "#c9a26b", "#b98478", "#e7a1a8", "#fff8ef", "#ead2b0"];
 function heart(s) {
   ctx.beginPath(); ctx.moveTo(0, s * .3);
   ctx.bezierCurveTo(0, 0, -s * .5, 0, -s * .5, s * .3);
@@ -794,23 +798,26 @@ $("pc-save").addEventListener("click", async () => {
   c.setLineDash([8, 8]); c.strokeStyle = "#d9c3a0"; c.lineWidth = 2;
   c.beginPath(); c.moveTo(500, 50); c.lineTo(500, 650); c.stroke(); c.setLineDash([]);
   c.save(); c.translate(880, 95); c.rotate(.1);
-  c.setLineDash([6, 5]); c.strokeStyle = "#c8553d"; c.lineWidth = 3; c.strokeRect(-70, -40, 140, 80); c.setLineDash([]);
-  c.fillStyle = "#c8553d"; c.font = "800 26px Fraunces, Georgia, serif"; c.textAlign = "center"; c.fillText("♥ 2 ans", 0, 9); c.restore();
+  c.setLineDash([6, 5]); c.strokeStyle = "#b3263a"; c.lineWidth = 3; c.strokeRect(-70, -40, 140, 80); c.setLineDash([]);
+  c.fillStyle = "#b3263a"; c.font = "800 26px Fraunces, Georgia, serif"; c.textAlign = "center"; c.fillText("♥ 2 ans", 0, 9); c.restore();
   c.fillStyle = "#3b2a2a"; c.font = "700 54px Caveat, 'Segoe Print', cursive"; c.textAlign = "left";
   wrapLines(c, msg, 440).slice(0, 7).forEach((l, i) => c.fillText(l, 530, 230 + i * 62));
   c.strokeStyle = "#d9c3a0"; c.beginPath(); c.moveTo(530, 600); c.lineTo(965, 600); c.stroke();
   c.fillStyle = "#6f5a55"; c.font = "600 26px Nunito, 'Segoe UI', sans-serif"; c.fillText("L: lhbibk ♥ Amine", 530, 640);
+  saveCanvas(cv, "carte-samia.png", "Carte postale ♥");
+});
+function saveCanvas(cv, name, title) {
   cv.toBlob(async (blob) => {
     if (!blob) { toast("Ma tsajjlatch 😅 diri screenshot"); return; }
-    const file = new File([blob], "carte-samia.png", { type: "image/png" });
+    const file = new File([blob], name, { type: blob.type });
     try {
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Carte postale ♥" }); return; }
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title }); return; }
     } catch (e) { if (e.name === "AbortError") return; }
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "carte-samia.png";
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast("Tsajjlat! Daba sifetiha liya 💌");
-  }, "image/png");
-});
+  }, name.endsWith(".jpg") ? "image/jpeg" : "image/png", .92);
+}
 
 /* ---------- advent calendar: 1 → 20 December ---------- */
 const ADVENT = [
@@ -932,7 +939,7 @@ const WHEEL = [
   ["🌙", "Nkhrjo f lil, nchoufo l9mar bjoj w nhdro f tel 🌙"],
 ];
 const wheel = $("wheel"), SLICE = 360 / WHEEL.length;
-const WHEEL_COLORS = ["#e07a5f", "#f2cc8f", "#8a9a5b", "#e58f8f", "#e0a73b", "#fff8ef", "#c8553d", "#d9c3a0"];
+const WHEEL_COLORS = ["#d6455a", "#ead2b0", "#b98478", "#e7a1a8", "#c9a26b", "#fff8ef", "#b3263a", "#d9c3a0"];
 (function drawWheel() {
   const R = 96, at = (deg, r) => [r * Math.sin(deg * Math.PI / 180), -r * Math.cos(deg * Math.PI / 180)];
   let svg = "";
@@ -1024,11 +1031,13 @@ $("music-btn").addEventListener("click", () => {
 
 /* ---------- table of contents ---------- */
 const NAV = [
-  ["counter", "⏳", "Ch7al hadi"], ["today", "📝", "Kelma dyal lyoum"], ["advent", "🎁", "20 bab l 20/12"],
-  ["mood", "😊", "Kifach nti lyoum"], ["langs", "🌍", "F kol lougha"], ["map", "🗺️", "Lkharita"],
-  ["photos", "📸", "Tsawer"], ["game", "🎮", "L3ba"], ["quiz", "🧠", "Quiz"], ["jar-page", "🫙", "Bocal"],
+  ["counter", "⏳", "Ch7al hadi"], ["today", "📝", "Kelma dyal lyoum"], ["flower", "🌱", "Warda dyalna"],
+  ["advent", "🎁", "20 bab l 20/12"], ["meet", "🤍", "Ch7al ba9i ntla9aw"],
+  ["mood", "😊", "Kifach nti lyoum"], ["langs", "🌍", "F kol lougha"], ["meter", "📏", "Ch7al kanbghik"], ["map", "🗺️", "Lkharita"],
+  ["photos", "📸", "Tsawer"], ["game", "🎮", "L3ba"], ["puzzle", "🧩", "Puzzle"], ["quiz", "🧠", "Quiz"],
+  ["catch", "🧺", "Chddi l9loub"], ["jar-page", "🫙", "Bocal"], ["cookie", "🥠", "Ftira dyal l7dd"],
   ["hug", "🤗", "T3ni9a"], ["sky-page", "✨", "Sma dyalna"], ["dreams", "🌈", "Mosta9balna"],
-  ["coupons", "🎟️", "Bons"], ["wheel-page", "🎡", "Roue"], ["postcard", "✍️", "Carte postale"],
+  ["coupons", "🎟️", "Bons"], ["wheel-page", "🎡", "Roue"], ["postcard", "✍️", "Carte postale"], ["booth", "📷", "Photobooth"],
   ["letter-page", "✉️", "Bra lik"], ["openwhen", "💌", "7elliha mli…"], ["promises", "🤝", "Wa3dat"],
   ["bottle-page", "🍾", "Bra 2027"], ["candles-page", "🎂", "Chm3at"], ["question", "❓", "So2al"], ["end", "🏆", "Stickers + lekher"],
 ];
@@ -1056,6 +1065,255 @@ document.addEventListener("dblclick", (e) => {
   }
   buzz(12);
   if (!kissShown) { kissShown = true; toast("Bousa sghira wslatni 😘"); }
+});
+
+/* ---------- growing flower: water it once a day ---------- */
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function drawFlower(n) {
+  const grow = Math.min(1, n / 7), top = 178 - grow * 118;
+  let s = "";
+  if (n >= 1) {
+    s += `<path d="M100 180 C 96 ${180 - (180 - top) * .5}, 104 ${top + 20}, 100 ${top}" stroke="#6f8a3a" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    if (n >= 2) s += `<path d="M99 ${180 - (180 - top) * .35} q -34 -6 -40 -30 q 30 2 40 30z" fill="#7f9a52"/>`;
+    if (n >= 3) s += `<path d="M101 ${180 - (180 - top) * .6} q 34 -6 40 -30 q -30 2 -40 30z" fill="#7f9a52"/>`;
+    if (n >= 7) {
+      for (let k = 0; k < 6; k++) { const a = k * 60; s += `<ellipse cx="100" cy="${top - 15}" rx="11" ry="17" fill="#d6455a" transform="rotate(${a} 100 ${top})"/>`; }
+      s += `<circle cx="100" cy="${top}" r="10" fill="#c9a26b"/>`;
+    } else if (n >= 5) s += `<ellipse cx="100" cy="${top - 8}" rx="10" ry="15" fill="#e7a1a8"/><path d="M90 ${top} q10 8 20 0" fill="#7f9a52"/>`;
+    else s += `<circle cx="100" cy="${top - 4}" r="5" fill="#a5c26a"/>`;
+    if (n >= 14) [[52, 120], [148, 110]].forEach(([x, y]) => {
+      s += `<path d="M100 175 Q ${(x + 100) / 2} ${y + 30} ${x} ${y}" stroke="#6f8a3a" stroke-width="3" fill="none"/>`;
+      for (let k = 0; k < 5; k++) s += `<ellipse cx="${x}" cy="${y - 9}" rx="7" ry="10" fill="#e7a1a8" transform="rotate(${k * 72} ${x} ${y})"/>`;
+      s += `<circle cx="${x}" cy="${y}" r="6" fill="#c9a26b"/>`;
+    });
+  } else s += `<ellipse cx="100" cy="178" rx="6" ry="4" fill="#8b6b4a"/>`;
+  s += `<ellipse cx="100" cy="182" rx="58" ry="9" fill="#6b4a33"/>`;
+  s += `<path d="M40 182 L160 182 L148 236 L52 236 Z" fill="#b3263a"/><rect x="34" y="176" width="132" height="16" rx="5" fill="#d6455a"/>`;
+  s += `<text x="100" y="218" text-anchor="middle" font-family="Caveat, cursive" font-weight="700" font-size="20" fill="#fff8ef">S ♥ A</text>`;
+  $("pot").innerHTML = s;
+  const stage = n === 0 ? "Ba9i ma s9itihach… bdi lyoum 💧" : n < 3 ? "Zri3a sghira 🌱" : n < 5 ? "Bdat tkber 🌿" : n < 7 ? "Ba9i chwiya w tfta7 🌷" : n < 14 ? "Fte7at! B7al l7ob dyalna 🌹" : "Wllat bouquet kaml 💐";
+  $("flower-line").textContent = n ? `S9itiha ${n} ${n === 1 ? "nhar" : "iyam"} · ${stage}` : stage;
+}
+drawFlower(listOf("water").length);
+$("water-btn").addEventListener("click", () => {
+  if (listOf("water").includes(dayKey())) { toast("S9itiha lyoum 💧 rj3i ghedda 😉"); buzz(10); return; }
+  const drops = $("drops");
+  for (let i = 0; i < 7; i++) {
+    const d = document.createElement("i"); d.textContent = "💧";
+    d.style.left = 35 + Math.random() * 30 + "%"; d.style.animationDelay = i * 90 + "ms";
+    drops.appendChild(d); setTimeout(() => d.remove(), 1400);
+  }
+  remember("water", dayKey()); buzz(20);
+  const n = listOf("water").length;
+  setTimeout(() => { drawFlower(n); if (n === 7 || n === 14) burst(90, .5); }, 700);
+});
+
+/* ---------- next meeting countdown ---------- */
+const meetInput = $("meet-input");
+meetInput.min = dayKey();
+function meetTick() {
+  if (!store.meet) { $("meet-set").hidden = false; $("meet-show").hidden = true; return; }
+  $("meet-set").hidden = true; $("meet-show").hidden = false;
+  const [y, m, d] = store.meet.split("-").map(Number), target = new Date(y, m - 1, d), now = new Date();
+  const secs = Math.max(0, Math.floor((target - now) / 1000));
+  $("m-days").textContent = Math.floor(secs / 86400); $("m-hours").textContent = pad(Math.floor(secs / 3600) % 24);
+  $("m-mins").textContent = pad(Math.floor(secs / 60) % 60); $("m-secs").textContent = pad(secs % 60);
+  const nice = target.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  if (secs > 0) $("meet-line").textContent = `L ${nice}… w ana kan7sb m3ak 🤍`;
+  else if (dayKey(now) === store.meet) $("meet-line").textContent = "Lyoum howa nhar! 🥳 Ghadi nchoufek a 7bibti";
+  else $("meet-line").textContent = "Tla9ina? 🥰 Diri tarikh dyal l li9a jaya";
+}
+$("meet-save").addEventListener("click", () => {
+  if (!meetInput.value) { toast("Khtari tarikh 9bel 📅"); return; }
+  store.meet = meetInput.value; save(); meetTick(); burst(60, .5); buzz(20);
+});
+$("meet-edit").addEventListener("click", () => { meetInput.value = store.meet || ""; delete store.meet; save(); meetTick(); });
+meetTick(); setInterval(meetTick, 1000);
+
+/* ---------- love meter ---------- */
+let meterMaxed = false;
+$("meter-input").addEventListener("input", (e) => {
+  const v = +e.target.value;
+  $("meter-heart").style.transform = `scale(${.7 + v / 100 * .9})`;
+  e.target.style.setProperty("--p", v + "%");
+  $("meter-pct").textContent = v === 100 ? "∞" : v + "%";
+  $("meter-line").textContent = v < 20 ? "Hmm… ghir hakka? Zidi 😏" : v < 50 ? "Ktar… zidi" : v < 80 ? "Ktar bzaf… mazal" : v < 100 ? "Ba9i… ba9i… 😅" : "Ma kaynch l'apareil li y9iso… ∞ 😌";
+  if (v === 100 && !meterMaxed) { meterMaxed = true; burst(120, .5); buzz([30, 40, 30]); $("meter-heart").classList.add("max"); }
+  if (v < 100) { meterMaxed = false; $("meter-heart").classList.remove("max"); }
+  if (v % 10 === 0) buzz(5);
+});
+
+/* ---------- sliding puzzle ---------- */
+const pzBoard = $("puzzle-board"), pzTiles = [];
+let pz = [0, 1, 2, 3, 4, 5, 6, 7, 8], pzMoves = 0, pzDone = false;
+const pzNeighbors = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
+function pzRender() {
+  pz.forEach((v, pos) => { if (v < 8) pzTiles[v].style.transform = `translate(${(pos % 3) * 100}%, ${Math.floor(pos / 3) * 100}%)`; });
+}
+function pzShuffle() {
+  pz = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  let e = 8, prev = -1;
+  for (let k = 0; k < 160 || pz.every((v, i) => v === i); k++) {
+    const opts = pzNeighbors(e).filter((j) => j !== prev), n = opts[(Math.random() * opts.length) | 0];
+    [pz[e], pz[n]] = [pz[n], pz[e]]; prev = e; e = n;
+  }
+  pzMoves = 0; pzDone = false; $("pz-moves").textContent = "0 mra"; $("pz-win").hidden = true;
+  pzBoard.classList.remove("solved"); pzRender();
+}
+for (let v = 0; v < 8; v++) {
+  const t = document.createElement("button");
+  t.className = "tile"; t.setAttribute("aria-label", "9et3a " + (v + 1));
+  t.style.backgroundPosition = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
+  t.addEventListener("click", () => {
+    if (pzDone) return;
+    const pos = pz.indexOf(v), e = pz.indexOf(8);
+    if (!pzNeighbors(e).includes(pos)) { buzz(5); return; }
+    [pz[e], pz[pos]] = [pz[pos], pz[e]]; pzMoves++; buzz(8);
+    $("pz-moves").textContent = pzMoves + " mra"; pzRender();
+    if (pz.every((x, i) => x === i)) {
+      pzDone = true; pzBoard.classList.add("solved"); $("pz-win").hidden = false;
+      burst(120, .5); buzz([30, 40, 30]); earn("puzzle");
+    }
+  });
+  pzTiles.push(t); pzBoard.appendChild(t);
+}
+(function pzImage() {
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"), s = Math.min(img.width, img.height); c.width = c.height = 600;
+    c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) * .3, s, s, 0, 0, 600, 600);
+    pzBoard.style.setProperty("--pz", `url(${c.toDataURL("image/jpeg", .85)})`);
+  };
+  img.src = "images/thumbs/photo-01.jpg";
+})();
+$("pz-reset").addEventListener("click", pzShuffle);
+pzShuffle();
+
+/* ---------- catch the hearts ---------- */
+const cg = $("catch-canvas"), cc = cg.getContext("2d");
+let cgS = null;
+function startCatch() {
+  const r = cg.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  cg.width = r.width * dpr; cg.height = r.height * dpr; cc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cgS = { w: r.width, h: r.height, x: r.width / 2, items: [], score: 0, lives: 3, t0: performance.now(), last: performance.now(), spawn: 0 };
+  $("catch-over").hidden = true; cg.classList.add("playing"); buzz(15);
+  requestAnimationFrame(catchLoop);
+}
+function catchLoop(t) {
+  const s = cgS; if (!s) return;
+  const dt = Math.min(.05, (t - s.last) / 1000), el = (t - s.t0) / 1000, left = Math.max(0, 30 - el);
+  s.last = t; s.spawn -= dt;
+  if (s.spawn <= 0) {
+    s.spawn = Math.max(.3, .8 - el * .017);
+    const bad = Math.random() < .18 + el * .005;
+    s.items.push({ x: 18 + Math.random() * (s.w - 36), y: -20, v: 120 + Math.random() * 70 + el * 6, bad, e: bad ? "💔" : ["❤️", "💖", "💕", "💗"][(Math.random() * 4) | 0] });
+  }
+  const by = s.h - 32;
+  s.items.forEach((it) => {
+    it.y += it.v * dt;
+    if (!it.hit && it.y > by - 18 && it.y < by + 14 && Math.abs(it.x - s.x) < 38) {
+      it.hit = true;
+      if (it.bad) { s.lives--; buzz(40); cg.classList.remove("ouch"); void cg.offsetWidth; cg.classList.add("ouch"); } else { s.score++; buzz(6); }
+    }
+  });
+  s.items = s.items.filter((it) => !it.hit && it.y < s.h + 30);
+  cc.clearRect(0, 0, s.w, s.h);
+  cc.textAlign = "center"; cc.textBaseline = "middle";
+  cc.font = "28px serif"; s.items.forEach((it) => cc.fillText(it.e, it.x, it.y));
+  cc.font = "46px serif"; cc.fillText("🧺", s.x, by);
+  $("cg-score").textContent = s.score; $("cg-time").textContent = Math.ceil(left);
+  $("cg-lives").textContent = "❤️".repeat(Math.max(0, s.lives)) + "🤍".repeat(3 - Math.max(0, s.lives));
+  if (left <= 0 || s.lives <= 0) return endCatch();
+  requestAnimationFrame(catchLoop);
+}
+function endCatch() {
+  const s = cgS; cgS = null; cg.classList.remove("playing");
+  const best = store.catchBest || 0;
+  if (s.score > best) { store.catchBest = s.score; save(); }
+  const msg = s.score >= 25 ? "Wa3ra! 9albi kamel 3endek daba 😍" : s.score >= 15 ? "Bravo a 7bibti! Chdditi 9albi 🥰" : "Mazal… 3awdi, 9albi kaytsennak 😉";
+  $("catch-msg").innerHTML = `Jm3ti <b>${s.score}</b> 9alb!<br>${msg}<br><small>Record: ${Math.max(best, s.score)}</small>`;
+  $("catch-start").textContent = "3awdi ↺"; $("catch-over").hidden = false;
+  if (s.score >= 15) { burst(100, .5); earn("catch"); }
+}
+function catchMove(e) { if (!cgS) return; const r = cg.getBoundingClientRect(); cgS.x = Math.max(24, Math.min(r.width - 24, e.clientX - r.left)); }
+cg.addEventListener("pointermove", catchMove);
+cg.addEventListener("pointerdown", (e) => { catchMove(e); try { cg.setPointerCapture(e.pointerId); } catch (_) {} });
+$("catch-start").addEventListener("click", startCatch);
+
+/* ---------- fortune cookie ---------- */
+const FORTUNES = [
+  "Chi wa7ed kaybghik bzaf… w smito katbda b A 😌",
+  "Had l3am ghadi ykoun a7ssen 3am lina bjoj ✨",
+  "Ghadi tdhki lyoum… 7it ghadi tfekri fiya 😏",
+  "Kayna surprise katsennak 9rib 🎁",
+  "Lmasafa ghadi tsali, w l7ob ghadi yb9a 🤍",
+  "Ila tmnniti chi haja lyoum, ana ghadi n3awnek t7a99qiha",
+  "Nti a7ssen haja w9e3at f 2024… w f 2025… w f 2026 😌",
+  "Chi message zwin ghadi yjik lyoum 💌",
+  "L7dd dyalek: 1000 bousa. Ma katkhlesch 😘",
+  "Chi nhar ghadi nchoufo l9mar mn nfs l blassa 🌙",
+  "3endek l7a9 f t3ni9a twila mni, bla limite 🤗",
+  "Lmosta9bal dyalna zwin… w ana chfto 😉",
+];
+let cookieTaps = 0, lastFortune = -1;
+const cookieBtn = $("cookie-btn");
+cookieBtn.addEventListener("click", () => {
+  if (cookieBtn.classList.contains("cracked")) return;
+  cookieTaps++; buzz(12 + cookieTaps * 8);
+  cookieBtn.classList.remove("shake"); void cookieBtn.offsetWidth; cookieBtn.classList.add("shake");
+  if (cookieTaps < 3) return;
+  cookieBtn.classList.add("cracked");
+  let i; do { i = (Math.random() * FORTUNES.length) | 0; } while (i === lastFortune);
+  lastFortune = i; $("fortune-text").textContent = FORTUNES[i];
+  setTimeout(() => { $("fortune").hidden = false; $("cookie-again").hidden = false; burst(50, .55); }, 350);
+  earn("cookie");
+});
+$("cookie-again").addEventListener("click", () => {
+  cookieTaps = 0; cookieBtn.classList.remove("cracked", "shake");
+  $("fortune").hidden = true; $("cookie-again").hidden = true;
+});
+
+/* ---------- photobooth ---------- */
+const bVideo = $("booth-video"), bShot = $("booth-shot");
+let boothStream = null, boothCanvas = null;
+const bShow = (ids) => ["booth-open", "booth-snap", "booth-save", "booth-retry"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+function stopBooth() { if (boothStream) boothStream.getTracks().forEach((t) => t.stop()); boothStream = null; bVideo.srcObject = null; }
+async function openBooth() {
+  try {
+    boothStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1080 }, height: { ideal: 1350 } }, audio: false });
+  } catch (e) { toast("Ma khdmatch camera 😅 3tiha l'autorisation"); return; }
+  bVideo.srcObject = boothStream; try { await bVideo.play(); } catch (e) {}
+  $("booth-idle").hidden = true; bShot.hidden = true; bVideo.hidden = false;
+  bShow(["booth-snap"]); buzz(10);
+}
+function snapBooth() {
+  bShow([]);
+  let n = 3; const cnt = $("booth-count");
+  const step = () => {
+    if (n > 0) { cnt.textContent = n; cnt.classList.remove("go"); void cnt.offsetWidth; cnt.classList.add("go"); buzz(10); n--; setTimeout(step, 800); return; }
+    cnt.textContent = "";
+    const W = 900, H = 1150, PW = 810, PH = 900, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const c = cv.getContext("2d"), vw = bVideo.videoWidth || 720, vh = bVideo.videoHeight || 960;
+    const s = Math.max(PW / vw, PH / vh), sw = PW / s, sh = PH / s;
+    c.fillStyle = "#fffdf7"; c.fillRect(0, 0, W, H);
+    c.save(); c.translate(45 + PW, 45); c.scale(-1, 1); c.drawImage(bVideo, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, PW, PH); c.restore();
+    c.font = "64px serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    [["💕", 105, 105], ["✨", 795, 100], ["❤️", 790, 880], ["🌸", 110, 880]].forEach(([e, x, y]) => c.fillText(e, x, y));
+    c.fillStyle = "#b3263a"; c.font = "700 86px Caveat, 'Segoe Print', cursive"; c.fillText("Samia ♥ 2 ans", W / 2, 1030);
+    c.fillStyle = "#6f5a55"; c.font = "600 30px Nunito, 'Segoe UI', sans-serif"; c.fillText("20.12.2024 → 20.12.2026 · Amine ♥", W / 2, 1100);
+    boothCanvas = cv; bShot.src = cv.toDataURL("image/jpeg", .9);
+    stopBooth(); bVideo.hidden = true; bShot.hidden = false;
+    $("booth-cam").classList.remove("flash"); void $("booth-cam").offsetWidth; $("booth-cam").classList.add("flash");
+    bShow(["booth-save", "booth-retry"]); buzz([20, 30, 20]); earn("booth");
+  };
+  step();
+}
+$("booth-open").addEventListener("click", openBooth);
+$("booth-snap").addEventListener("click", snapBooth);
+$("booth-retry").addEventListener("click", openBooth);
+$("booth-save").addEventListener("click", () => { if (boothCanvas) saveCanvas(boothCanvas, "samia-2-ans.jpg", "Samia ♥ 2 ans"); });
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && boothStream) { stopBooth(); bVideo.hidden = true; $("booth-idle").hidden = false; bShow(["booth-open"]); }
 });
 
 renderStickers();

@@ -17,13 +17,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link id="gfonts" rel="stylesheet" media="print"
         href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,500&family=Nunito:wght@400;600;700&display=swap">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="locked">
 
 <canvas id="confetti" aria-hidden="true"></canvas>
 <div class="hearts-progress" aria-hidden="true"><span id="hp"></span></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="petals" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 
 <!-- ============ GATE: scratch ticket ============ -->
 <div class="gate" id="gate">
@@ -49,7 +50,7 @@
   <!-- ============ COVER ============ -->
   <header class="cover page">
     <div class="cover-card">
-      <span class="tape t1"></span><span class="tape t2"></span>
+      <span class="bow" aria-hidden="true">🎀</span>
       <p class="label">Carnet dyalna · N°2</p>
       <p class="greeting hand" id="greeting"></p>
       <h1><span class="hand">Amine</span><button class="amp" id="secret-amp" aria-label="♥">&amp;</button><span class="hand">Samia</span></h1>
@@ -96,12 +97,44 @@
     </div>
   </section>
 
+  <!-- ============ GROWING FLOWER ============ -->
+  <section class="page" id="flower">
+    <h2 class="title">Warda <em>dyalna</em> 🌱</h2>
+    <p class="sub">S9iha kol nhar… w chofi kifach katkber b7al l7ob dyalna</p>
+    <div class="pot-wrap">
+      <svg class="pot" id="pot" viewBox="0 0 200 240" aria-hidden="true"></svg>
+      <div class="drops" id="drops"></div>
+    </div>
+    <p class="hand flower-line" id="flower-line"></p>
+    <button class="btn" id="water-btn">S9i l warda 💧</button>
+  </section>
+
   <!-- ============ ADVENT CALENDAR ============ -->
   <section class="page" id="advent">
     <h2 class="title">20 bab <em>l 20/12</em> 🎁</h2>
     <p class="sub" id="advent-sub">Kol nhar f décembre kayt7el bab jdid… 7ta nwslo l 2 ans</p>
     <div class="advent" id="advent-grid"></div>
     <div class="mood-reply advent-note" id="advent-note" hidden><p class="hand" id="advent-text"></p><span class="hand" id="advent-day"></span></div>
+  </section>
+
+  <!-- ============ NEXT MEETING ============ -->
+  <section class="page" id="meet">
+    <h2 class="title">Ch7al ba9i <em>ntla9aw?</em> 🤍</h2>
+    <p class="sub">Diri tarikh dyal l li9a jaya… w ana n7sb m3ak kol tanya</p>
+    <div class="meet-set" id="meet-set">
+      <input class="pc-input meet-input" id="meet-input" type="date" aria-label="Tarikh dyal l li9a">
+      <button class="btn" id="meet-save">Sajjli tarikh 📅</button>
+    </div>
+    <div id="meet-show" hidden>
+      <div class="stubs four">
+        <div class="stub"><b id="m-days">0</b><small>nhar</small></div>
+        <div class="stub"><b id="m-hours">00</b><small>sa3a</small></div>
+        <div class="stub"><b id="m-mins">00</b><small>d9i9a</small></div>
+        <div class="stub"><b id="m-secs">00</b><small>tanya</small></div>
+      </div>
+      <p class="hand meet-line" id="meet-line"></p>
+      <button class="link-btn" id="meet-edit">Bddli tarikh ✏️</button>
+    </div>
   </section>
 
   <!-- ============ MOOD ============ -->
@@ -118,6 +151,16 @@
     <p class="sub">Walakin ga3 l'loughat ma kafyinch…</p>
     <div class="lang-cloud" id="lang-cloud"></div>
     <p class="hand lang-final" id="lang-final">… w b Darija: <b>Kanbghik bzaf a hyati</b> ❤️</p>
+  </section>
+
+  <!-- ============ LOVE METER ============ -->
+  <section class="page" id="meter">
+    <h2 class="title">Ch7al <em>kanbghik?</em> 📏</h2>
+    <p class="sub">Jerrbi t9issih… seyyri l bouton l limen</p>
+    <div class="meter-heart" id="meter-heart">❤️</div>
+    <input class="meter" id="meter-input" type="range" min="0" max="100" value="0" aria-label="Ch7al kanbghik">
+    <p class="meter-val"><b id="meter-pct">0%</b></p>
+    <p class="hand meter-line" id="meter-line">Seyyri bach tchoufi…</p>
   </section>
 
   <!-- ============ LOVE MAP ============ -->
@@ -210,6 +253,19 @@
     <button class="btn ghost" id="game-reset">3awdi l3ba ↺</button>
   </section>
 
+  <!-- ============ SLIDING PUZZLE ============ -->
+  <section class="page" id="puzzle">
+    <h2 class="title">Puzzle <em>dyalna</em> 🧩</h2>
+    <p class="sub">Tswira tkhllatet… rjj3i kol 9et3a l blasstha</p>
+    <div class="puzzle-row">
+      <div class="puzzle" id="puzzle-board"></div>
+      <img class="puzzle-peek" src="images/thumbs/photo-01.jpg" alt="Tswira kamla" loading="lazy">
+    </div>
+    <p class="game-stats"><span class="hand" id="pz-moves">0 mra</span></p>
+    <p class="hand game-win" id="pz-win" hidden>Rj3at tswira kamla… b7al 9albi mli katkouni m3aya 🧩❤️</p>
+    <button class="btn ghost" id="pz-reset">Khllti mn jdid ↺</button>
+  </section>
+
   <!-- ============ QUIZ ============ -->
   <section class="page" id="quiz">
     <h2 class="title">Ch7al <em>kat3erfini?</em> 🧠</h2>
@@ -220,6 +276,20 @@
       <div class="quiz-opts" id="quiz-opts"></div>
       <p class="hand quiz-reply" id="quiz-reply"></p>
       <button class="btn" id="quiz-next" hidden>Jaya →</button>
+    </div>
+  </section>
+
+  <!-- ============ CATCH THE HEARTS ============ -->
+  <section class="page" id="catch">
+    <h2 class="title">Chddi <em>l9loub</em> 🧺</h2>
+    <p class="sub">Jm3i ❤️ b sla… w hrbi mn 💔. 30 tanya!</p>
+    <div class="catch-hud"><span>❤️ <b id="cg-score">0</b></span><span>⏱️ <b id="cg-time">30</b></span><span id="cg-lives">🤍🤍🤍</span></div>
+    <div class="catch-box">
+      <canvas id="catch-canvas"></canvas>
+      <div class="catch-over" id="catch-over">
+        <p class="hand" id="catch-msg">Seyyri sla b sba3ek l limen w l liser</p>
+        <button class="btn" id="catch-start">Bda l3ba ▶</button>
+      </div>
     </div>
   </section>
 
@@ -238,6 +308,15 @@
     <button class="btn" id="jar-btn">Khrrji wa7da 💌</button>
   </section>
 
+  <!-- ============ FORTUNE COOKIE ============ -->
+  <section class="page" id="cookie">
+    <h2 class="title">Ftira dyal <em>l7dd</em> 🥠</h2>
+    <p class="sub">Tapi 3liha 3 mrat bach tthrres… w chofi chno kaytsennak</p>
+    <button class="cookie" id="cookie-btn" aria-label="Hrrsi l ftira"><span class="ck ck-l"></span><span class="ck ck-r"></span></button>
+    <div class="fortune" id="fortune" hidden><p id="fortune-text"></p><small>Ar9am l7dd: 20 · 12 · 2 · ∞</small></div>
+    <button class="btn ghost" id="cookie-again" hidden>Wa7da okhra 🥠</button>
+  </section>
+
   <!-- ============ HUG ============ -->
   <section class="page" id="hug">
     <h2 class="title">Sifti liya <em>t3ni9a</em> 🤗</h2>
@@ -245,8 +324,8 @@
     <button class="hug-heart" id="hug-heart" aria-label="Brki bach tsifti t3ni9a">
       <svg viewBox="0 -8 100 98" aria-hidden="true">
         <defs><clipPath id="hug-clip"><path d="M50 86 C20 64 4 48 4 28 A22 22 0 0 1 50 16 A22 22 0 0 1 96 28 C96 48 80 64 50 86 Z"/></clipPath></defs>
-        <path d="M50 86 C20 64 4 48 4 28 A22 22 0 0 1 50 16 A22 22 0 0 1 96 28 C96 48 80 64 50 86 Z" fill="#fff8ef" stroke="#c8553d" stroke-width="3"/>
-        <rect id="hug-fill" x="0" y="90" width="100" height="98" fill="#e07a5f" clip-path="url(#hug-clip)"/>
+        <path d="M50 86 C20 64 4 48 4 28 A22 22 0 0 1 50 16 A22 22 0 0 1 96 28 C96 48 80 64 50 86 Z" fill="#fff8ef" stroke="#b3263a" stroke-width="3"/>
+        <rect id="hug-fill" x="0" y="90" width="100" height="98" fill="#d6455a" clip-path="url(#hug-clip)"/>
       </svg>
       <span class="hug-pct hand" id="hug-pct">0%</span>
     </button>
@@ -303,6 +382,27 @@
     <input class="pc-input" id="pc-input" type="text" maxlength="90" placeholder="Kteb hna lmessage dyalek…" autocomplete="off">
     <button class="btn" id="pc-save">Sajjli l carte 📥</button>
     <p class="pc-hint">Mli tsali, sajjliha w sifetiha liya 💌</p>
+  </section>
+
+  <!-- ============ PHOTOBOOTH ============ -->
+  <section class="page" id="booth">
+    <h2 class="title">Photobooth <em>2 ans</em> 📷</h2>
+    <p class="sub">Diri selfie b cadre dyalna… w sifetih liya</p>
+    <div class="booth">
+      <div class="booth-cam" id="booth-cam">
+        <video id="booth-video" playsinline muted autoplay></video>
+        <img id="booth-shot" alt="Selfie" hidden>
+        <span class="booth-count hand" id="booth-count"></span>
+        <span class="booth-idle" id="booth-idle">📷</span>
+      </div>
+      <p class="hand booth-cap">Samia ♥ 2 ans · 20.12</p>
+    </div>
+    <div class="booth-btns">
+      <button class="btn" id="booth-open">7elli camera 📷</button>
+      <button class="btn" id="booth-snap" hidden>Sawri 📸</button>
+      <button class="btn" id="booth-save" hidden>Sajjli 📥</button>
+      <button class="btn ghost" id="booth-retry" hidden>3awdi ↺</button>
+    </div>
   </section>
 
   <!-- ============ ENVELOPE LETTER ============ -->
@@ -419,7 +519,7 @@
       <p>Hadi ghir sf7a joj mn ktab twil… w ana baghi nkteb m3ak ga3 sf7at lba9yin.</p>
       <p class="hand sign">Amine ♥ Samia</p>
       <div class="album">
-        <p class="label">Album dyal stickers · <span id="st-count">0</span>/<span id="st-total">12</span></p>
+        <p class="label">Album dyal stickers · <span id="st-count">0</span>/<span id="st-total">16</span></p>
         <div class="stickers" id="stickers"></div>
         <p class="hand st-msg" id="st-msg">Kol surprise f l carnet katjib lik sticker… l9ayhom kamlin!</p>
       </div>
@@ -461,6 +561,6 @@
   <figure><img id="lb-img" alt=""><figcaption class="hand" id="lb-cap"></figcaption></figure>
 </div>
 
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
